@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>116學年度預算編審互動導覽網</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f1f5f9;
+        }
+        .tab-btn.active {
+            background-color: #1e40af;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(30, 64, 175, 0.25);
+        }
+        .step-btn.active {
+            background-color: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+        /* 公用報價單引導高亮脈衝動畫 */
+        @keyframes highlightPulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.75);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 0 10px rgba(245, 158, 11, 0);
+                transform: scale(1.06);
+            }
+        }
+        .tab-highlight {
+            animation: highlightPulse 0.9s ease-in-out 3;
+            background-color: #f59e0b !important;
+            color: #0f172a !important;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- 頂部 Header 與倒數計時器 -->
+    <header class="bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-900 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-medium mb-2">
+                        <span>會計室</span>
+                        <span>•</span>
+                        <span>116學年度預算編製說明會（116/1/14）</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-black tracking-tight">116學年度預算編審互動導覽網</h1>
+                    <p class="text-blue-100 text-sm mt-1">一站式查詢：作業時程、編製原則、系統操作防呆、無紙化Check list與常用固資報價單</p>
+                </div>
+
+                <!-- 關檔倒數計時卡片 -->
+                <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 min-w-[260px]">
+                    <div class="text-xs text-blue-100 font-medium flex items-center justify-between mb-1">
+                        <span>⏳ 距系統關檔截止剩餘</span>
+                        <span class="bg-amber-400 text-slate-900 font-bold px-2 py-0.5 rounded text-[11px]">116/1/27 17:00</span>
+                    </div>
+                    <div id="countdown-display" class="text-xl sm:text-2xl font-black tracking-wider text-amber-300 mt-1">
+                        計算中...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 導覽頁籤 -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex gap-2 overflow-x-auto">
+            <button onclick="switchTab('schedule', this)" class="tab-btn active whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">📅 時程與年度目標</button>
+            <button onclick="switchTab('principles', this)" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">📘 編製原則與統編</button>
+            <button onclick="switchTab('system', this)" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">💻 系統操作防呆</button>
+            <button id="nav-btn-quotes" onclick="switchTab('quotes', this)" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">🏷️ 公用報價單</button>
+            <button onclick="switchTab('checklist', this)" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">✅ 送件前自我健檢</button>
+            <button onclick="switchTab('contact', this)" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">☎️ 會計室窗口</button>
+            <button onclick="switchTab('subjects', this)" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">📖 科目速查</button>
+        </div>
+    </nav>
+
+    <!-- 主內容區 -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
+
+        <!-- ==================== 頁籤 1：時程與年度目標 ==================== -->
+        <section id="tab-schedule" class="tab-content space-y-6">
+
+            <!-- 可收合／展開的完整預算編製日程表 -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <button type="button" onclick="toggleSchedule()" class="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-slate-50 transition">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">🗓️ 116學年度預算編製日程表（1/1 ～ 7/30）</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">點擊此處展開或收合完整年度五大階段里程碑</p>
+                    </div>
+                    <span id="schedule-arrow" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold transition-transform duration-200">▼</span>
+                </button>
+                <div id="schedule-body" class="hidden border-t border-slate-200">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-100 text-slate-700 text-xs">
+                                <tr>
+                                    <th class="py-3 px-4 w-28">階段</th>
+                                    <th class="py-3 px-4 w-32">日期</th>
+                                    <th class="py-3 px-4">工作項目</th>
+                                    <th class="py-3 px-4 w-56">負責單位</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3 px-4 font-bold" rowspan="2">
+                                        <span class="inline-block bg-slate-200 text-slate-800 px-2.5 py-1 rounded-lg text-xs">前置作業</span>
+                                    </td>
+                                    <td class="py-3 px-4 font-mono text-slate-700" rowspan="2">1/1～1/14</td>
+                                    <td class="py-3 px-4">預算編製手冊修訂、預算編審系統權限設定、網頁修改</td>
+                                    <td class="py-3 px-4 text-slate-600">會計室</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3 px-4">預算作業公告</td>
+                                    <td class="py-3 px-4 text-slate-600">會計室</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3 px-4 font-bold" rowspan="4">
+                                        <span class="inline-block bg-amber-100 text-amber-800 px-2.5 py-1 rounded-lg text-xs">預算編列</span>
+                                    </td>
+                                    <td class="py-3 px-4 font-mono text-slate-700">1/14</td>
+                                    <td class="py-3 px-4">召開預算編製說明會</td>
+                                    <td class="py-3 px-4 text-slate-600">會計室、人資室、秘書室</td>
+                                </tr>
+                                <tr class="bg-amber-50/70 hover:bg-amber-50">
+                                    <td class="py-3 px-4 font-mono font-bold text-amber-900">1/14～1/27</td>
+                                    <td class="py-3 px-4 font-bold text-amber-900">各單位編製預算（1/27 系統關檔）</td>
+                                    <td class="py-3 px-4 font-bold text-amber-800">各單位</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3 px-4 font-mono text-slate-700">1/27～2/12</td>
+                                    <td class="py-3 px-4">收集審核並彙總各單位資料</td>
+                                    <td class="py-3 px-4 text-slate-600">會計室</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3 px-4 font-mono text-slate-700">2/1～2/12</td>
+                                    <td class="py-3 px-4">統編管理單位彙整審核各單位預算資料</td>
+                                    <td class="py-3 px-4 text-slate-600">統編管理單位</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3 px-4 font-bold" rowspan="4">
+                                        <span class="inline-block bg-blue-100 text-blue-800 px-2.5 py-1 rounded-lg text-xs">院內審查</span>
+                                    </td>
+                                    <td class="py-3 px-4 font-mono text-slate-700">2/1～2/28</td>
+                                    <td class="py-3 px-4">重大儀器採購效益評估(彙總重大設備清單)</td>
+                                    <td class="py-3 px-4 text-slate-600">秘書室</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3 px-4 font-mono text-slate-700">3/2～3/31</td>
+                                    <td class="py-3 px-4">科部預算審查會議</td>
+                                    <td class="py-3 px-4 text-slate-600">會計室、人資室、秘書室、總務室、教學部、研究部、醫務部</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3 px-4 font-mono text-slate-700">4/16～4/30</td>
+                                    <td class="py-3 px-4">彙總並完成預算草案</td>
+                                    <td class="py-3 px-4 text-slate-600">會計室</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3 px-4 font-mono text-slate-700">5/4</td>
+                                    <td class="py-3 px-4">預算草案院務會議通過</td>
+                                    <td class="py-3 px-4 text-slate-600">會計室</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3 px-4 font-bold" rowspan="4">
+                                        <span class="inline-block bg-indigo-100 text-indigo-800 px-2.5 py-1 rounded-lg text-xs">校級審查</span>
+                                    </td>
+                                    <td class="py-3 px-4 font-mono text-slate-700">5/20</td>
+                                    <td class="py-3 px-4">財務會議審查</td>
+                                    <td class="py-3 px-4 text-slate-600">會計室</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3 px-4 font-mono text-slate-700">5/27</td>
+                                    <td class="py-3 px-4">校務會議審查</td>
+                                    <td class="py-3 px-4 text-slate-600">會計室</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3 px-4 font-mono text-slate-700">6/23</td>
+                                    <td class="py-3 px-4">董事會財務小組會議審核</td>
+                                    <td class="py-3 px-4 text-slate-600">會計室</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3 px-4 font-mono text-slate-700">6/30</td>
+                                    <td class="py-3 px-4">董事會會議審核</td>
+                                    <td class="py-3 px-4 text-slate-600">會計室</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3 px-4 font-bold">
+                                        <span class="inline-block bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-lg text-xs">公告</span>
+                                    </td>
+                                    <td class="py-3 px-4 font-mono font-bold text-emerald-700">7/30</td>
+                                    <td class="py-3 px-4 font-bold text-emerald-700">公告全院預算</td>
+                                    <td class="py-3 px-4 text-slate-600">會計室</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 預算編列 3 大步驟 -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+                <h2 class="text-lg font-bold text-slate-800 mb-4">🚀 預算編列作業三大步驟</h2>
+                <!-- 編列前優先檢視：醫院年度目標 -->
+                <div class="mb-4 p-4 rounded-xl bg-blue-50 border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="inline-block bg-blue-800 text-white text-xs font-bold px-2.5 py-0.5 rounded-md mb-1">編列前優先檢視</div>
+                        <h3 class="font-bold text-blue-950">🎯 醫院年度目標（116學年度參考方向）</h3>
+                    </div>
+                    <div class="flex flex-wrap gap-2 text-xs font-medium text-blue-900">
+                        <span class="bg-white px-3 py-1.5 rounded-lg border border-blue-200 shadow-sm">1. 門、住成長率</span>
+                        <span class="bg-white px-3 py-1.5 rounded-lg border border-blue-200 shadow-sm">2. 開發新業務</span>
+                        <span class="bg-white px-3 py-1.5 rounded-lg border border-blue-200 shadow-sm">3. 增聘人力成長率</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="inline-block bg-blue-700 text-white text-xs font-bold px-2.5 py-1 rounded-lg">Step 1</span>
+                            <span class="text-[11px] font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded">事前查詢</span>
+                        </div>
+                        <h3 class="font-bold text-slate-800 mb-2">預算報表系統查詢</h3>
+                        <ul class="text-xs text-slate-600 space-y-1.5 list-disc list-inside leading-relaxed">
+                            <li>檢視<strong>科部發展計劃</strong>與特殊事項</li>
+                            <li>查詢<strong>歷史資料</strong>（成本中心收支趨勢表）</li>
+                            <li>參考<strong>預算編列效益評估表</strong></li>
+                        </ul>
+                    </div>
+                    <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="inline-block bg-blue-700 text-white text-xs font-bold px-2.5 py-1 rounded-lg">Step 2</span>
+                            <span class="text-[11px] font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded">系統編列</span>
+                        </div>
+                        <h3 class="font-bold text-slate-800 mb-2">預算編審系統填寫</h3>
+                        <ul class="text-xs text-slate-600 space-y-1.5 list-disc list-inside leading-relaxed">
+                            <li><strong>收入預算</strong>（含非醫務收入、臨床試驗）</li>
+                            <li><strong>費用預算</strong>（含教研支出、文具郵電等）</li>
+                            <li><strong>統編預算</strong>（依序確認 10 個統編單位）</li>
+                            <li><strong>資本支出預算</strong>（上傳設備報價單）</li>
+                        </ul>
+                    </div>
+                    <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="inline-block bg-blue-700 text-white text-xs font-bold px-2.5 py-1 rounded-lg">Step 3</span>
+                            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">送簽檢核</span>
+                        </div>
+                        <h3 class="font-bold text-slate-800 mb-2">無紙化系統填寫檢核表</h3>
+                        <ul class="text-xs text-slate-600 space-y-1.5 list-disc list-inside leading-relaxed">
+                            <li>填寫<strong>預算編審檢核表</strong>（F-E200-009）</li>
+                            <li>重大儀器<strong>請購評估表</strong>上傳無紙化系統</li>
+                            <li>點小藍人加簽主管，務必選<strong>「串簽核」</strong></li>
+                            <li class="text-emerald-700 font-bold">費用及收入預算完成後，無須檢附紙本！</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 頁籤 2：編製原則與統編單位 ==================== -->
+        <section id="tab-principles" class="tab-content hidden space-y-6">
+            <!-- 紙本免附醒目提醒橫幅 -->
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center gap-3 shadow-sm">
+                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shrink-0">📄</div>
+                <div class="text-sm text-emerald-900">
+                    <div class="font-bold mb-0.5">無紙化作業提醒：費用及收入預算「免附紙本」</div>
+                    <p class="text-xs text-emerald-800">各單位於系統完成<strong>費用</strong>及<strong>收入</strong>預算編列與存檔後，<strong>無須再列印或繳交紙本資料</strong>至會計室。僅「設備報價單」（上傳預算編審系統）及「重大儀器請購評估表」（上傳無紙化系統）需附電子檔。</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <h3 class="font-bold text-blue-900 mb-2">💰 收入預算編製原則</h3>
+                    <p class="text-sm text-slate-600">（含非醫務收入）請參考預算報表系統「<strong>成本中心收入趨勢表</strong>」，並結合科部開診數、病房數、醫師人數、新業務與臨床試驗計畫預估。</p>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <h3 class="font-bold text-blue-900 mb-2">💸 費用預算編製原則</h3>
+                    <p class="text-sm text-slate-600">（含教研支出）請參考預算報表系統「<strong>成本中心費用趨勢表</strong>」，說明欄務必寫明編列原因、基準或計算方式。</p>
+                    <div class="mt-3 p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-800 leading-relaxed">
+                        <div class="font-bold flex items-center gap-1.5 mb-0.5">
+                            <span>🚫</span>
+                            <span>重要提醒：切勿直接以「平均數」編列！</span>
+                        </div>
+                        <p>請勿將年度總額直接除以 12 平均分攤，應依實際業務需求、季節性波動或計畫時程逐月核實預估。</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-blue-900 mb-2">🏥 資本支出編列原則</h3>
+                        <p class="text-sm text-slate-600">單價達 <strong>1 萬元以上</strong>且耐用年限在 <strong>2 年以上</strong>之設備請列資本支出，並上傳設備報價單至預算編審系統。</p>
+                    </div>
+                    <button type="button" onclick="goToQuotesWithAnim()" class="mt-4 w-full py-2.5 px-4 bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-xs rounded-xl shadow-sm transition transform hover:scale-[1.02] flex items-center justify-center gap-1.5 animate-pulse">
+                        <span>☝️</span>
+                        <span>點此前往上方「🏷️ 公用報價單」查詢 93 項單價</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 統編預算單位一覽表（共 10 個統編單位） -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800">📋 統編預算單位一覽表（共 10 個統編單位）</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">以下項目由統籌管理單位統一彙整編列，各單位送件前請務必確認並避免重複編列。</p>
+                    </div>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800">統編窗口核對</span>
+                </div>
+                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-100 text-slate-700 text-xs">
+                            <tr>
+                                <th class="py-3 px-4 w-[8%] min-w-[60px] text-center">項次</th>
+                                <th class="py-3 px-4 w-[22%] min-w-[140px]">統編管理單位</th>
+                                <th class="py-3 px-4 w-[40%] min-w-[220px]">統編預算項目內容</th>
+                                <th class="py-3 px-4 w-[30%] min-w-[180px]">配合注意事項</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 text-xs sm:text-sm">
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3 px-4 text-center font-mono font-bold text-slate-600">1</td>
+                                <td class="py-3 px-4 font-bold text-blue-900">人力資源室</td>
+                                <td class="py-3 px-4">薪資、獎金、加班費、勞健保、退休金等人事費用</td>
+                                <td class="py-3 px-4 text-slate-600">依核定人力增聘計畫統一計算</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3 px-4 text-center font-mono font-bold text-slate-600">2</td>
+                                <td class="py-3 px-4 font-bold text-blue-900">總務室（採購組）</td>
+                                <td class="py-3 px-4">文具用品、影印紙張、事務機器租賃及一般耗材</td>
+                                <td class="py-3 px-4 text-slate-600">勿重複編列於單位一般業務費</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3 px-4 text-center font-mono font-bold text-slate-600">3</td>
+                                <td class="py-3 px-4 font-bold text-blue-900">總務室（工務組）</td>
+                                <td class="py-3 px-4">水電費、瓦斯費、大樓設施保養與修繕維護</td>
+                                <td class="py-3 px-4 text-slate-600">重大整修請先洽工務組評估</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3 px-4 text-center font-mono font-bold text-slate-600">4</td>
+                                <td class="py-3 px-4 font-bold text-blue-900">總務室（事務組）</td>
+                                <td class="py-3 px-4">清潔外包、保全警衛、廢棄物處理、郵電通訊費</td>
+                                <td class="py-3 px-4 text-slate-600">依合約與實際空間配置編列</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3 px-4 text-center font-mono font-bold text-slate-600">5</td>
+                                <td class="py-3 px-4 font-bold text-blue-900">資訊室</td>
+                                <td class="py-3 px-4">電腦設備、資訊軟體授權、網路通訊與系統維護費</td>
+                                <td class="py-3 px-4 text-slate-600">資訊規格請參考公用報價單</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3 px-4 text-center font-mono font-bold text-slate-600">6</td>
+                                <td class="py-3 px-4 font-bold text-blue-900">醫學工程部</td>
+                                <td class="py-3 px-4">醫療儀器維護保養合約、零配件維修與校正費</td>
+                                <td class="py-3 px-4 text-slate-600">保固期後維護費請先確認</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3 px-4 text-center font-mono font-bold text-slate-600">7</td>
+                                <td class="py-3 px-4 font-bold text-blue-900">補給室</td>
+                                <td class="py-3 px-4">醫療衛材、被服洗滌、一般醫用耗材</td>
+                                <td class="py-3 px-4 text-slate-600">配合醫令與歷史耗用量預估</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3 px-4 text-center font-mono font-bold text-slate-600">8</td>
+                                <td class="py-3 px-4 font-bold text-blue-900">藥劑部</td>
+                                <td class="py-3 px-4">藥品採購費用與相關藥品管理支出</td>
+                                <td class="py-3 px-4 text-slate-600">統一由藥劑部彙總編列</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3 px-4 text-center font-mono font-bold text-slate-600">9</td>
+                                <td class="py-3 px-4 font-bold text-blue-900">教學部 / 研究部</td>
+                                <td class="py-3 px-4">員工教育訓練、研討會補助、研究計畫相關支出</td>
+                                <td class="py-3 px-4 text-slate-600">需註明課程梯次與計算基準</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3 px-4 text-center font-mono font-bold text-slate-600">10</td>
+                                <td class="py-3 px-4 font-bold text-blue-900">秘書室 / 會計室</td>
+                                <td class="py-3 px-4">公共關係費、法律顧問費、會計師簽證、保險費與稅捐</td>
+                                <td class="py-3 px-4 text-slate-600">涉及全院性統籌項目由主責單位編列</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 新頁籤：📖 科目速查（116學年度預算編製手冊） ==================== -->
+        <section id="tab-subjects" class="tab-content hidden space-y-5">
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-5">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">📖 116學年度會計科目編列原則速查</h2>
+                        <p class="text-xs text-slate-500 mt-1">整理自《116學年度預算編製手冊》第 5～33 頁。可依類別篩選或直接輸入關鍵字查詢定義、釋例、編製基準與統編單位。</p>
+                    </div>
+                    <div class="w-full lg:w-80">
+                        <input type="text" id="subject-search" oninput="renderSubjects()" placeholder="搜尋代碼、品名、釋例（如：藥車、旅費）..." class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+
+                <!-- 類別篩選按鈕 -->
+                <div class="flex flex-wrap gap-2 mb-4 pb-3 border-b border-slate-100">
+                    <button type="button" onclick="setSubjectCat('ALL', this)" class="subj-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-800 text-white shadow-sm transition">全部科目</button>
+                    <button type="button" onclick="setSubjectCat('資本支出', this)" class="subj-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">一、資本支出 (13xx)</button>
+                    <button type="button" onclick="setSubjectCat('費用支出', this)" class="subj-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">二、費用支出 (61xx/62xx)</button>
+                    <button type="button" onclick="setSubjectCat('收入', this)" class="subj-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">三、收入 (5xxx)</button>
+                    <span class="ml-auto self-center text-xs text-slate-500">目前顯示：<span id="subject-count" class="font-bold text-blue-700">0</span> 筆科目</span>
+                </div>
+
+                <!-- 科目卡片清單 -->
+                <div id="subject-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+        </section>
+
+        <!-- ==================== 頁籤 3：系統操作防呆 ==================== -->
+        <section id="tab-system" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">💻 系統操作防呆教學（Step 1 ～ Step 4）</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">點擊下方步驟按鈕，快速查看各系統填寫重點與常見退件防呆提醒。</p>
+                    </div>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">系統填寫必看</span>
+                </div>
+
+                <!-- Step 1～4 切換按鈕 -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-6">
+                    <button type="button" onclick="switchStep(1, this)" class="step-btn active px-3 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 transition text-left">
+                        <div class="text-[11px] opacity-80">Step 1</div>
+                        <div>系統登入與瀏覽器防呆</div>
+                    </button>
+                    <button type="button" onclick="switchStep(2, this)" class="step-btn px-3 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 transition text-left">
+                        <div class="text-[11px] opacity-80">Step 2</div>
+                        <div>費用支出預算表操作</div>
+                    </button>
+                    <button type="button" onclick="switchStep(3, this)" class="step-btn px-3 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 transition text-left">
+                        <div class="text-[11px] opacity-80">Step 3</div>
+                        <div>資本支出預算表操作</div>
+                    </button>
+                    <button type="button" onclick="switchStep(4, this)" class="step-btn px-3 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 transition text-left">
+                        <div class="text-[11px] opacity-80">Step 4</div>
+                        <div>無紙化系統 Check list</div>
+                    </button>
+                </div>
+
+                <!-- Step 1 內容 -->
+                <div id="step-1" class="step-content space-y-4">
+                    <div class="p-4 rounded-xl bg-blue-50 border border-blue-200">
+                        <h3 class="font-bold text-blue-950 mb-2">🔑 系統入口與登入方式</h3>
+                        <ul class="text-sm text-blue-900 space-y-1.5 list-disc list-inside">
+                            <li>路徑：<strong>Portal 上方行政單位 → 會計室 → 功能列選項</strong>（可分別進入『預算報表系統』與『預算編審系統』）。</li>
+                            <li>登入帳號：<strong>單位成本代碼</strong></li>
+                            <li>登入密碼：<strong>單位成本代碼</strong></li>
+                        </ul>
+                    </div>
+                    <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900">
+                        <div class="font-bold mb-1">⚠️ 瀏覽器操作防呆提醒</div>
+                        <p class="text-xs leading-relaxed">建議使用 <strong>Edge 或 Chrome 瀏覽器</strong>，若畫面按鈕被切掉或無法完整顯示，請按住鍵盤 <kbd class="px-1.5 py-0.5 bg-white border border-amber-300 rounded font-mono">Ctrl</kbd> + 滑鼠滾輪向下調整縮放比例（例如 <strong>80% 或 90%</strong>）。每次切換頁籤或離開前，請務必先按「<strong>儲存</strong>」。</p>
+                    </div>
+                </div>
+
+                <!-- Step 2 內容 -->
+                <div id="step-2" class="step-content hidden space-y-4">
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <h3 class="font-bold text-slate-800 mb-2">💸 費用支出預算表（含統編費用）填寫重點</h3>
+                        <ul class="text-sm text-slate-700 space-y-2 list-disc list-inside">
+                            <li>請依會計項目<strong>按月填入預算金額</strong>，並於說明欄詳述編列<strong>原因、基準或計算方式</strong>（請勿空白或只寫「其他」）。</li>
+                            <li><strong class="text-red-700">切勿直接以「平均數」編列！</strong>有季節性差異或年度調漲價格之費用，應依實際發生情形反映在對應月份。</li>
+                            <li><strong>10 個統編單位</strong>之項目皆需依序確認完畢；若無須編列者，請於說明欄註明「<strong>不需編列</strong>」。</li>
+                        </ul>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-bold">
+                        📄 紙本免附提醒：費用及收入預算於系統完成並存檔後，無須列印或繳交紙本資料至會計室。
+                    </div>
+                </div>
+
+                <!-- Step 3 內容 -->
+                <div id="step-3" class="step-content hidden space-y-4">
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <h3 class="font-bold text-slate-800 mb-2">🏥 資本支出預算表操作與防呆</h3>
+                        <ul class="text-sm text-slate-700 space-y-2 list-disc list-inside">
+                            <li>請依類別、<strong>採購先後順序</strong>、設備名稱、單價、數量及總金額填寫。</li>
+                            <li>購置設備若屬<strong>汰舊換新</strong>者，務必填寫欲汰換設備之<strong>財產編號</strong>（可至後勤管理系統查詢）。</li>
+                            <li>每份重大儀器評估表均需附<strong>廠商估價單（請上傳至預算編審系統）</strong>，建物改良及醫療設備請附規格說明（詳列細項）。</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-900">
+                        <div class="font-bold mb-1">🚫 檔名與文字特殊字元防呆</div>
+                        <p class="text-xs leading-relaxed">設備名稱及上傳之報價單檔名，<strong>嚴禁包含特殊字元</strong>（例如：<code class="bg-white px-1 rounded border border-red-200">*</code>、<code class="bg-white px-1 rounded border border-red-200">“</code>、<code class="bg-white px-1 rounded border border-red-200">/</code>、<code class="bg-white px-1 rounded border border-red-200">\</code>、<code class="bg-white px-1 rounded border border-red-200">&amp;</code> 等），避免系統存檔失敗或檔案無法開啟。</p>
+                    </div>
+                </div>
+
+                <!-- Step 4 內容 -->
+                <div id="step-4" class="step-content hidden space-y-4">
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
+                            <h3 class="font-bold text-slate-800">✅ 無紙化系統－預算編審檢核表（F-E200-009）</h3>
+                            <a href="https://eportal.tmuh.org.tw/eipplus/login.php" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-lg shadow-sm transition whitespace-nowrap">
+                                <span>🔗</span>
+                                <span>前往無紙化系統（另開視窗）</span>
+                            </a>
+                        </div>
+                        <ol class="text-sm text-slate-700 space-y-2 list-decimal list-inside">
+                            <li>預算資料於編審系統輸入完畢後，請至 <a href="https://eportal.tmuh.org.tw/eipplus/login.php" target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:text-blue-900 underline font-bold">無紙化系統（ePortal）</a> 填寫「<strong>預算編審檢核表（F-E200-009）</strong>」。</li>
+                            <li>若有重大儀器，請將「<strong>重大儀器設備請購評估表</strong>」上傳至無紙化系統。</li>
+                            <li>送簽時請點選<strong>小藍人</strong>加簽單位主管，簽核方式務必選擇<strong>「串簽核」</strong>。</li>
+                            <li>主管核准後電子簽核送至會計室，所有預算編審文件由單位主管逕自系統確認是否編審完畢。</li>
+                        </ol>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900">
+                        <strong>提醒：</strong>無須編列之表單亦不需逐一印出，只需於系統說明欄註明『不需編列』，並一併完成無紙化檢核表送簽即可。
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 頁籤 4：公用報價單 ==================== -->
+        <section id="tab-quotes" class="tab-content hidden space-y-4">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">🏷️ 經常性採購固資報價清單（115.01.13更新）</h2>
+                        <p class="text-xs text-slate-500">共 93 項公用報價，供編列預算時快速查詢單價、廠牌、保固與採購經辦分機。</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="quote-search" oninput="renderQuotes()" placeholder="搜尋品名、廠商、備註..." class="px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <select id="quote-filter" onchange="renderQuotes()" class="px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                            <option value="">全部會計科目</option>
+                            <option value="130501">130501 醫療設備</option>
+                            <option value="130701">130701 資訊設備</option>
+                            <option value="131101">131101 什項設備</option>
+                            <option value="610519">610519 雜項購置</option>
+                            <option value="610599">610599 其他費用</option>
+                            <option value="610509">610509 修繕費</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="text-xs text-slate-500 mb-2">目前顯示：<span id="quote-count" class="font-bold text-blue-700">93</span> 筆資料</div>
+                <div class="overflow-x-auto max-h-[520px] overflow-y-auto border border-slate-200 rounded-xl">
+                    <table class="w-full text-xs text-left">
+                        <thead class="bg-slate-100 text-slate-700 sticky top-0">
+                            <tr>
+                                <th class="py-2.5 px-3">科目</th>
+                                <th class="py-2.5 px-3">類別</th>
+                                <th class="py-2.5 px-3">品名</th>
+                                <th class="py-2.5 px-3 text-right">報價</th>
+                                <th class="py-2.5 px-3">單位</th>
+                                <th class="py-2.5 px-3">廠商/廠牌</th>
+                                <th class="py-2.5 px-3">保固</th>
+                                <th class="py-2.5 px-3">備註</th>
+                                <th class="py-2.5 px-3">經辦(分機)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="quote-tbody" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 頁籤 5：送件前自我健檢 ==================== -->
+        <section id="tab-checklist" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+                    <h2 class="text-lg font-bold text-slate-800">✅ 送件前自我健檢清單</h2>
+                    <span id="check-status" class="text-xs font-bold px-3 py-1 rounded-full bg-red-100 text-red-700">完成進度：0 / 6（尚有缺漏）</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2.5 mb-5">
+                    <div id="check-bar" class="bg-blue-700 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <div class="space-y-3 text-sm">
+                    <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                        <input type="checkbox" class="check-item mt-0.5 w-4 h-4 accent-blue-700" onchange="updateChecklist()">
+                        <span><strong>收入/費用說明欄</strong>已詳述計算基準、編列原因與活動規劃（非空白或僅寫「其他」）。</span>
+                    </label>
+                    <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                        <input type="checkbox" class="check-item mt-0.5 w-4 h-4 accent-blue-700" onchange="updateChecklist()">
+                        <span><strong>10 個統編單位</strong>皆已依序確認完畢（包含無須編列之項目）。</span>
+                    </label>
+                    <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                        <input type="checkbox" class="check-item mt-0.5 w-4 h-4 accent-blue-700" onchange="updateChecklist()">
+                        <span><strong>資本支出</strong>設備名稱/檔名皆無特殊字元（如 *、“），並已上傳報價單至預算編審系統。</span>
+                    </label>
+                    <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                        <input type="checkbox" class="check-item mt-0.5 w-4 h-4 accent-blue-700" onchange="updateChecklist()">
+                        <span>重大儀器設備<strong>請購評估表</strong>已上傳至無紙化系統（費用/收入免附紙本）。</span>
+                    </label>
+                    <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                        <input type="checkbox" class="check-item mt-0.5 w-4 h-4 accent-blue-700" onchange="updateChecklist()">
+                        <span>已於無紙化系統填寫「<strong>預算編審檢核表</strong>」並以<strong>串簽核</strong>加簽單位主管。</span>
+                    </label>
+                    <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                        <input type="checkbox" class="check-item mt-0.5 w-4 h-4 accent-blue-700" onchange="updateChecklist()">
+                        <span>已確認將於 <strong>116/1/27 關檔前</strong>完成所有系統存檔與送簽作業。</span>
+                    </label>
+                </div>
+
+                <!-- 100% 通關慶祝卡片（全部勾選後自動顯示） -->
+                <div id="check-success-card" class="hidden mt-6 p-6 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 border-2 border-emerald-300 text-center shadow-sm relative overflow-hidden">
+                    <div id="confetti-layer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+                    <div class="relative z-10">
+                        <div class="text-4xl mb-2">🎉</div>
+                        <h3 class="text-xl font-black text-emerald-900 mb-1">準備就緒！可以安心送簽囉！</h3>
+                        <p class="text-sm text-emerald-700 mb-4">您已完成全部 6 項送件前自我健檢，現在可以放心前往無紙化系統填寫檢核表。</p>
+                        <div class="flex flex-wrap items-center justify-center gap-3">
+                            <a href="https://eportal.tmuh.org.tw/eipplus/login.php" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm rounded-xl shadow transition transform hover:scale-[1.03]">
+                                <span>🔗</span>
+                                <span>直接前往無紙化系統</span>
+                            </a>
+                            <button type="button" onclick="switchStep(4, document.querySelectorAll('.step-btn')[3]); switchTab('system', document.querySelectorAll('.tab-btn')[2]); window.scrollTo({ top: 0, behavior: 'smooth' });" class="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow transition transform hover:scale-[1.03]">
+                                <span>🚀</span>
+                                <span>查看無紙化系統 Check list 步驟</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 頁籤 6：會計室窗口 ==================== -->
+        <section id="tab-contact" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">☎️ 會計室相關承辦人員與分機</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">各單位預算審核及彙總窗口如下，如有系統操作、科目歸屬或無紙化送簽問題，歡迎依單位類別洽詢。</p>
+                    </div>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800">服務時間：週一至週五 08:00–17:00</span>
+                </div>
+
+                <!-- 審核及彙總分機表 -->
+                <div class="overflow-x-auto border border-slate-200 rounded-xl mb-5">
+                    <table class="w-full text-sm text-center">
+                        <thead class="bg-blue-100 text-blue-950 font-bold">
+                            <tr>
+                                <th class="py-3 px-4 border-b border-blue-200 w-1/4">審核及彙總</th>
+                                <th class="py-3 px-4 border-b border-blue-200 w-1/2">負責同仁</th>
+                                <th class="py-3 px-4 border-b border-blue-200 w-1/4">電話分機</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 text-slate-800">
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3.5 px-4 font-bold bg-slate-50/70">醫療單位</td>
+                                <td class="py-3.5 px-4 font-medium">章雅萱、鄭宇綾、鄭鈺樺</td>
+                                <td class="py-3.5 px-4 font-mono font-bold text-blue-800">3302、3337</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3.5 px-4 font-bold bg-slate-50/70">護理單位</td>
+                                <td class="py-3.5 px-4 font-medium">陳秀英、陳淳婷</td>
+                                <td class="py-3.5 px-4 font-mono font-bold text-blue-800">3304、3302</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3.5 px-4 font-bold bg-slate-50/70">行政單位及委員會</td>
+                                <td class="py-3.5 px-4 font-medium">許芸瑄、楊于瑾、陳家瑤</td>
+                                <td class="py-3.5 px-4 font-mono font-bold text-blue-800">3301、3338</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 主管分機資訊 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+                    <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
+                        <div>
+                            <div class="text-xs text-slate-500">帳務組副主任</div>
+                            <div class="font-bold text-slate-800">陳妍甄</div>
+                        </div>
+                        <span class="font-mono font-bold text-blue-800 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-100 text-sm">3303</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
+                        <div>
+                            <div class="text-xs text-slate-500">帳務組副主任</div>
+                            <div class="font-bold text-slate-800">張琬姿</div>
+                        </div>
+                        <span class="font-mono font-bold text-blue-800 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-100 text-sm">3306</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
+                        <div>
+                            <div class="text-xs text-slate-500">成本分析組組長</div>
+                            <div class="font-bold text-slate-800">吳語慧</div>
+                        </div>
+                        <span class="font-mono font-bold text-blue-800 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-100 text-sm">3339</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
+                        <div>
+                            <div class="text-xs text-slate-500">會計室主任</div>
+                            <div class="font-bold text-slate-800">葉嘉雯</div>
+                        </div>
+                        <span class="font-mono font-bold text-blue-800 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-100 text-sm">3305</span>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <span class="font-bold">💡 採購單價與規格洽詢：</span>
+                        <span>若對公用報價單上的廠牌、規格或保固有疑問，可直接切換至「🏷️ 公用報價單」查看各品項採購經辦與分機。</span>
+                    </div>
+                    <button type="button" onclick="goToQuotesWithAnim()" class="whitespace-nowrap px-3.5 py-1.5 bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold rounded-lg transition">前往公用報價單</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+        116學年度預算編審互動導覽網 • 會計室製
+    </footer>
+
+    <script>
+        // 1. 關檔自動倒數（116/1/27 17:00 = 2027-01-27T17:00:00）
+        function updateCountdown() {
+            const target = new Date('2027-01-27T17:00:00').getTime();
+            const now = new Date().getTime();
+            const diff = target - now;
+            const el = document.getElementById('countdown-display');
+            if (!el) return;
+            if (diff <= 0) {
+                el.textContent = '已關檔截止';
+                return;
+            }
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            el.textContent = `${days} 天 ${hours} 時 ${mins} 分`;
+        }
+        updateCountdown();
+        setInterval(updateCountdown, 60000);
+
+        // 2. 頁籤切換函式
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.add('hidden');
+            });
+            const target = document.getElementById('tab-' + tabId);
+            if (target) {
+                target.classList.remove('hidden');
+            }
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('active');
+            });
+            if (btn) {
+                btn.classList.add('active');
+            }
+        }
+
+        // 3. 日程表展開／收合
+        function toggleSchedule() {
+            const body = document.getElementById('schedule-body');
+            const arrow = document.getElementById('schedule-arrow');
+            if (!body) return;
+            const isHidden = body.classList.contains('hidden');
+            body.classList.toggle('hidden');
+            if (arrow) {
+                arrow.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+            }
+        }
+
+        // 3-1. 系統操作防呆步驟切換（Step 1～4）
+        function switchStep(num, btn) {
+            document.querySelectorAll('.step-content').forEach(el => {
+                el.classList.add('hidden');
+            });
+            const target = document.getElementById('step-' + num);
+            if (target) {
+                target.classList.remove('hidden');
+            }
+            document.querySelectorAll('.step-btn').forEach(b => {
+                b.classList.remove('active');
+            });
+            if (btn) {
+                btn.classList.add('active');
+            }
+        }
+
+        // 4. 資本支出卡片 → 跳轉並高亮「公用報價單」頁籤
+        function goToQuotesWithAnim() {
+            const navBtn = document.getElementById('nav-btn-quotes');
+            switchTab('quotes', navBtn);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (navBtn) {
+                navBtn.classList.remove('tab-highlight');
+                void navBtn.offsetWidth; // 觸發重繪以重新播放動畫
+                navBtn.classList.add('tab-highlight');
+                setTimeout(() => navBtn.classList.remove('tab-highlight'), 2800);
+            }
+        }
+
+        // 5. 送件前自我健檢進度與 100% 通關慶祝動畫
+        let wasAllChecked = false;
+        function launchConfetti() {
+            const layer = document.getElementById('confetti-layer');
+            if (!layer) return;
+            layer.innerHTML = '';
+            const colors = ['#f59e0b', '#10b981', '#3b82f6', '#ef4444', '#8b5cf6', '#ec4899'];
+            for (let i = 0; i < 40; i++) {
+                const piece = document.createElement('span');
+                const color = colors[i % colors.length];
+                const left = Math.random() * 100;
+                const delay = Math.random() * 0.4;
+                const duration = 1.2 + Math.random() * 1.2;
+                piece.style.cssText = `
+                    position: absolute;
+                    top: -12px;
+                    left: ${left}%;
+                    width: 8px;
+                    height: 8px;
+                    background: ${color};
+                    border-radius: ${i % 2 === 0 ? '50%' : '2px'};
+                    opacity: 0.9;
+                    animation: confettiFall ${duration}s ease-out ${delay}s forwards;
+                `;
+                layer.appendChild(piece);
+            }
+        }
+
+        // 動態注入紙花掉落動畫 CSS
+        if (!document.getElementById('confetti-style')) {
+            const st = document.createElement('style');
+            st.id = 'confetti-style';
+            st.textContent = `
+                @keyframes confettiFall {
+                    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+                    100% { transform: translateY(220px) rotate(540deg); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(st);
+        }
+
+        function updateChecklist() {
+            const items = document.querySelectorAll('.check-item');
+            const checked = document.querySelectorAll('.check-item:checked').length;
+            const total = items.length;
+            const pct = Math.round((checked / total) * 100);
+            const bar = document.getElementById('check-bar');
+            const status = document.getElementById('check-status');
+            const successCard = document.getElementById('check-success-card');
+            if (bar) bar.style.width = pct + '%';
+            if (status) {
+                if (checked === total) {
+                    status.textContent = `完成進度：${checked} / ${total}（送件準備就緒！）`;
+                    status.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700';
+                    if (bar) bar.className = 'bg-emerald-500 h-2.5 rounded-full transition-all duration-300';
+                    if (successCard) {
+                        successCard.classList.remove('hidden');
+                        if (!wasAllChecked) launchConfetti();
+                    }
+                    wasAllChecked = true;
+                } else {
+                    status.textContent = `完成進度：${checked} / ${total}（尚有缺漏）`;
+                    status.className = 'text-xs font-bold px-3 py-1 rounded-full bg-red-100 text-red-700';
+                    if (bar) bar.className = 'bg-blue-700 h-2.5 rounded-full transition-all duration-300';
+                    if (successCard) successCard.classList.add('hidden');
+                    wasAllChecked = false;
+                }
+            }
+        }
+
+        // 6. 93項公用報價單資料 [科目, 類別, 品名, 報價, 單位, 廠商/廠牌, 保固, 備註, 經辦(分機)]
+        const quotesData = [
+            ["130501","工具車","急救車","43,500","1臺","長庚/長庚","3年","","王貞婷(5002)"],
+            ["130501","工具車","UD藥車(48人份)","41,000","1組","長庚/長庚","3年","","王貞婷(5002)"],
+            ["130501","醫療燈具類","烤燈(單燈)","15,000","1臺","吉瑞祥/台製","1年","","王貞婷(5002)"],
+            ["130501","醫療燈具類","烤燈(雙燈)","16,000","1臺","吉瑞祥/台製","1年","","王貞婷(5002)"],
+            ["130701","電腦及週邊","電腦主機M6725G","30,000","1臺","富鉅/ACER","4年","院內規格","吳亞倩(5006)"],
+            ["130701","電腦及週邊","電腦螢幕V227Q 22吋","2,900","1臺","富鉅/ACER","4年","院內規格,IPS(或VA)寬螢幕液晶螢幕","吳亞倩(5006)"],
+            ["130701","電腦及週邊","醫療用液晶顯示器19吋(PACS 螢幕)","16,800","1臺","富鉅/REALSYNC","3年","院內規格","吳亞倩(5006)"],
+            ["130701","條碼掃描/印","A680BT_HD條碼閱讀機(二維 手持)","7,400","1臺","恆","1年","款式同E化護理資訊工作車之Barcode reader","吳亞倩(5006)"],
+            ["130701","條碼掃描/印","F560條碼掃描器","1,500","1臺","恆/CINO","1年","款式同護理站用","吳亞倩(5006)"],
+            ["130701","條碼掃描/印","CG408條碼列印機","11,000","1臺","恆/SATO","1年","款式同護理站用","吳亞倩(5006)"],
+            ["130701","條碼掃描/印","ALPHA-30R攜帶式條碼列印機","12,000","1臺","恆/TSC","1年","Alpha-3RW停產,改ALPHA-30R","吳亞倩(5006)"],
+            ["130701","條碼掃描/印","DS9308-SR桌上型條碼掃描器(USB介面)","8,600","1臺","恆/Zebra","1年","款式同護理站用,同檢體傳送系統","吳亞倩(5006)"],
+            ["130701","條碼掃描/印","二維藍牙無線掃描器/槍型 DS2278SR","11,850","1組","吉碼企業/Zebra","3年","護理部E化工作車用","吳亞倩(5006)"],
+            ["130701","條碼掃描/印","二維藍牙無線掃描器/口袋型 CS6080","14,900","1組","吉碼企業/Zebra","1年","護理部E化工作車用","吳亞倩(5006)"],
+            ["131101","投影設備類","單槍投影機PT-VW360T(含86吋手拉壁掛銀幕)","33,150","1組","欣訊/Panasonic","3年","配線安裝(含吊架)","李孟庭(5003)"],
+            ["131101","投影設備類","單槍投影機PT-VW360T","28,600","1臺","欣訊/Panasonic","3年","投影機換裝施工","李孟庭(5003)"],
+            ["131101","工作車","不鏽鋼二層工作車","8,000","1臺","聯彤","1年","70x45x90cm","李孟庭(5003)"],
+            ["131101","工作車","不鏽鋼換藥車(治療車)","28,500","1臺","聯彤","1年","50×40×95cm含輪高","李孟庭(5003)"],
+            ["131101","桌椅家具類","綠色折疊椅(FC-390綠背+黑座)","34,660","10張","台裕/KOTOBUKI","1年","最少訂購量10張,同3111會議室使用","李孟庭(5003)"],
+            ["131101","桌椅家具類","折疊椅(綠)","4,000","1張","億亞","1年","椅子5,可訂購10張以下,交期30天以上","李孟庭(5003)"],
+            ["131101","桌椅家具類","折疊椅","2,800","1張","億亞","1年","椅子6","李孟庭(5003)"],
+            ["131101","桌椅家具類","高腳辦公椅(PU黑.氣壓.無扶手)","2,200","1張","億亞","1年","椅子1,行動護理車用椅","李孟庭(5003)"],
+            ["131101","桌椅家具類","醫師椅(PU黑.高背.含氣壓傾仰.有扶手)","2,500","1張","億亞","1年","椅子2","李孟庭(5003)"],
+            ["131101","桌椅家具類","辦公椅(PU黑.氣壓.無扶手)","1,300","1張","億亞","1年","椅子3,辦公用、門診護理師椅","李孟庭(5003)"],
+            ["131101","桌椅家具類","扶手辦公椅(PU黑.氣壓.有扶手)","1,600","1張","億亞","1年","椅子4,辦公用","李孟庭(5003)"],
+            ["131101","桌椅家具類","診察椅(PU黑.圓底盤39cm)","2,600","1張","億亞","1年","椅子8,門診診間用","李孟庭(5003)"],
+            ["131101","桌椅家具類","看診椅(PU黑)","2,600","1張","億亞","1年","椅子9,門診診間用","李孟庭(5003)"],
+            ["131101","桌椅家具類","辦公桌W120(灰白色)","2,400","1張","億亞","1年","W120*D70*H74","李孟庭(5003)"],
+            ["131101","桌椅家具類","辦公桌W140(灰白色)","2,500","1張","億亞","1年","W140*D70*H74","李孟庭(5003)"],
+            ["131101","桌椅家具類","辦公桌W150(灰白色)","2,700","1張","億亞","1年","W150*D70*H74","李孟庭(5003)"],
+            ["131101","桌椅家具類","電腦桌不含鍵盤架(灰白色)","2,100","1張","億亞","1年","W70*D70*H74","李孟庭(5003)"],
+            ["131101","櫥櫃類","二人衣櫃","4,650","1座","億亞","1年","W90*D51.5*H179","李孟庭(5003)"],
+            ["131101","櫥櫃類","三人衣櫃","5,000","1座","億亞","1年","W90*D51.5*H179","李孟庭(5003)"],
+            ["131101","櫥櫃類","四人衣櫃(訂製)","6,200","1座","億亞","1年","W90*D51.5*H179","李孟庭(5003)"],
+            ["131101","櫥櫃類","六人衣櫃","6,200","1座","億亞","1年","W90*D51.5*H179","李孟庭(5003)"],
+            ["131101","櫥櫃類","九人衣櫃","6,500","1座","億亞","1年","W90*D51.5*H179","李孟庭(5003)"],
+            ["131101","櫥櫃類","活動櫃(灰白色)","1,400","1座","億亞","1年","W40*D57*H65","李孟庭(5003)"],
+            ["131101","櫥櫃類","ABS或中抽(灰白色)","450","1個","億亞","1年","","李孟庭(5003)"],
+            ["131101","櫥櫃類","連座玻璃櫃","6,000","1座","億亞","1年","W118*D40*H176","李孟庭(5003)"],
+            ["131101","櫥櫃類","上玻下拉鐵櫃","4,700","1座","億亞","1年","W88*D40*H176","李孟庭(5003)"],
+            ["131101","櫥櫃類","中三屜/左右拉門櫃","3,600","1座","億亞","1年","W118*D40*H88","李孟庭(5003)"],
+            ["131101","櫥櫃類","左右拉門玻璃櫃","2,500","1座","億亞","1年","W118*D40*H88","李孟庭(5003)"],
+            ["131101","櫥櫃類","左右拉門櫃","2,500","1座","億亞","1年","W118*D40*H88","李孟庭(5003)"],
+            ["131101","櫥櫃類","床頭櫃(粉紅色)","4,000","1個","吉瑞祥/台製","1年","JRC-101 46x46x86cm","李孟庭(5003)"],
+            ["131101","桌椅家具類","單人沙發(勝騏5124)","7,700","1張","豪美","1年","W80*D77*H78cm,不含11B病房","李孟庭(5003)"],
+            ["131101","桌椅家具類","雙人沙發(勝騏5124)","11,000","1張","豪美","1年","W132*D77*H78cm,不含11B病房","李孟庭(5003)"],
+            ["131101","桌椅家具類","三人沙發(勝騏5124)","14,700","1張","豪美","1年","W183*D77*H78cm,不含11B病房","李孟庭(5003)"],
+            ["131101","家電用品類","國際牌微波爐(25公升)","4,300","1臺","啟銘/國際牌","1年","病房配膳間用","李孟庭(5003)"],
+            ["131101","家電用品類","國際牌微波爐(32公升)","5,300","1臺","啟銘/國際牌","1年","病房配膳間用","李孟庭(5003)"],
+            ["131101","家電用品類","液晶電視機(32吋)","5,400","1臺","啟銘/奇美","1年","款式同病房用","李孟庭(5003)"],
+            ["131101","家電用品類","液晶電視機(43吋)","10,500","1臺","啟銘/奇美","1年","款式同病房用","李孟庭(5003)"],
+            ["131101","家電用品類","液晶電視機(55吋)","21,000","1臺","啟銘/奇美","1年","款式同病房用","李孟庭(5003)"],
+            ["610519","家電用品類","液晶電視機(32吋)專用吊架","2,500","1臺","啟銘/奇美","1年","款式同病房用","李孟庭(5003)"],
+            ["610519","家電用品類","大同電鍋(10人份)","3,000","1臺","啟銘/大同","1年","病房配膳間用","李孟庭(5003)"],
+            ["610519","家電用品類","大同電鍋(15人份)","3,800","1臺","啟銘/大同","1年","不鏽鋼內鍋,鋁外鍋","李孟庭(5003)"],
+            ["610519","家電用品類","吹風機","650","1臺","啟銘/國際牌","1年","","李孟庭(5003)"],
+            ["610519","家電用品類","無線電話","1,600","1臺","啟銘/國際牌","1年","","李孟庭(5003)"],
+            ["610519","家電用品類","無線電話(大按鍵)","1,700","1臺","啟銘/國際牌","1年","","李孟庭(5003)"],
+            ["610519","家電用品類","溫濕度計(DTM-303B)","780","1支","泰菱","1年","未滿1,000加收運費105元","李孟庭(5003)"],
+            ["610519","家電用品類","溫度計(DTM-311A)","750","1支","泰菱","1年","藥用/食物冰箱用","李孟庭(5003)"],
+            ["610519","家電用品類","冰箱50公升","5,800","1臺","啟銘/東元","1年","","李孟庭(5003)"],
+            ["610519","家電用品類","冰箱99公升","6,100","1臺","啟銘/東元","1年","","李孟庭(5003)"],
+            ["610519","家電用品類","洗衣機10公斤","9,500","1臺","啟銘/聲寶","1年","","李孟庭(5003)"],
+            ["610519","櫥櫃類","波浪架4層","4,500","1座","億亞","1年","W121*D45.5*H182","李孟庭(5003)"],
+            ["610519","櫥櫃類","波浪架5層","5,400","1座","億亞","1年","W121*D45.5*H210","李孟庭(5003)"],
+            ["610519","桌椅家具類","黑色塑膠折疊椅(含椅墊 背墊)","570","1張","億亞","1年","椅子7,辦公用","李孟庭(5003)"],
+            ["610519","桌椅家具類","勇士椅(黑皮)電鍍椅腳","1,500","1張","億亞","1年","椅子10","李孟庭(5003)"],
+            ["610519","桌椅家具類","勇士椅(訂製色/和昌皮卡)電鍍椅腳","1,700","1張","億亞","1年","椅子11","李孟庭(5003)"],
+            ["610519","桌椅家具類","黑色折合椅","980","1張","豪美","1年","FC-801 W43*D44*H78.5cm","李孟庭(5003)"],
+            ["610519","桌椅家具類","移動式床上桌","2,000","1張","吉瑞祥/台製","1年","JRC-201 76.5x38.5x72cm","李孟庭(5003)"],
+            ["610519","桌椅家具類","單層不鏽鋼腳凳","2,400","1張","聯彤","1年","30x45x20cm 防滑條","李孟庭(5003)"],
+            ["610519","醫療設備類","活動點滴架","1,300","1支","聯彤","1年","塑鋼五爪(固定二鉤)","李孟庭(5003)"],
+            ["610519","醫療設備類","活動幫浦點滴架(幫浦平台、尿袋掛勾)","3,700","1支","聯彤","1年","塑鋼五爪,附推行把手","李孟庭(5003)"],
+            ["610519","醫療設備類","鋼製烤漆標準輪椅(附吊牌點滴架)","5,400","1台","聯彤","2年","含噴字、雙煞車","李孟庭(5003)"],
+            ["610519","醫療設備類","不鏽鋼輪椅點滴架(附吊牌)","1,470","1支","聯彤","1年","附吊牌","李孟庭(5003)"],
+            ["610519","醫療設備類","洗手乳掛架(床尾用)","450","1個","聯彤","1年","不鏽鋼、床板厚度50mm適用","李孟庭(5003)"],
+            ["610519","醫療設備類","砂袋(0.5KG)","400","1個","聯彤","無保固","80x95mm","李孟庭(5003)"],
+            ["610519","醫療設備類","砂袋(1KG)","450","1個","聯彤","無保固","100x125mm","李孟庭(5003)"],
+            ["610519","醫療設備類","砂袋(2KG)","500","1個","聯彤","無保固","105x150mm","李孟庭(5003)"],
+            ["610519","醫療設備類","鋼瓶手推車0.5m3專用","700","1臺","巧充/台製","1年","","李孟庭(5003)"],
+            ["610519","氣體牆配件","單表單出口氧氣流量表","900","1支","元銘/台製","1年","","王貞婷(5002)"],
+            ["610519","氣體牆配件","雙表Y型氧氣流量表","2,200","1支","元銘/台製","1年","","王貞婷(5002)"],
+            ["610519","氣體牆配件","連續負壓調節器","4,150","1支","元銘/台製","1年","","王貞婷(5002)"],
+            ["610519","氣體牆配件","潮溼瓶","500","1支","元銘/台製","1年","","王貞婷(5002)"],
+            ["610519","氣體牆配件","抽吸瓶","1,400","1支","元銘/台製","1年","","王貞婷(5002)"],
+            ["610519","氣體牆配件","鋼瓶氧氣流量表(含潮溼瓶)","1,600","1支","巧充/台製","1年","","王貞婷(5002)"],
+            ["610519","氣體牆配件","鋼瓶氧氣流量表(不含潮溼瓶)","1,200","1支","巧充/台製","1年","","王貞婷(5002)"],
+            ["610519","氣體牆配件","PC硬瓶2000cc-綠","300","1支","怡安/Lily","無保固","","吳春樺(5004)"],
+            ["610599","家電用品類","15A3切3座6呎(1.8米)","400","1條","新威/台製成電牌","1年","PU3335","李孟庭(5003)"],
+            ["610599","家電用品類","15A6切6座6呎(1.8米)","450","1條","新威/台製成電牌","1年","PU3665","李孟庭(5003)"],
+            ["610599","家電用品類","15A6切6座9呎(2.7米)","500","1條","新威/台製成電牌","1年","PU3665","李孟庭(5003)"],
+            ["610599","家電用品類","15A6切6座15呎(4.5米)","600","1條","新威/台製成電牌","1年","PU3665","李孟庭(5003)"],
+            ["610509","家電用品類","遙控器(萬用、奇美、聲寶等)","500","1支","啟銘","1年","","李孟庭(5003)"]
+        ];
+
+        function renderQuotes() {
+            const q = (document.getElementById('quote-search')?.value || '').trim().toLowerCase();
+            const f = document.getElementById('quote-filter')?.value || '';
+            const tbody = document.getElementById('quote-tbody');
+            const countEl = document.getElementById('quote-count');
+            if (!tbody) return;
+
+            const filtered = quotesData.filter(r => {
+                const matchFilter = !f || r[0] === f;
+                const matchQuery = !q || r.join(' ').toLowerCase().includes(q);
+                return matchFilter && matchQuery;
+            });
+
+            if (countEl) countEl.textContent = filtered.length;
+            tbody.innerHTML = filtered.map(r => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-3 font-mono text-slate-600">${r[0]}</td>
+                    <td class="py-2.5 px-3 text-slate-600">${r[1]}</td>
+                    <td class="py-2.5 px-3 font-medium text-slate-800">${r[2]}</td>
+                    <td class="py-2.5 px-3 text-right font-mono font-bold text-blue-700">${r[3]}</td>
+                    <td class="py-2.5 px-3 text-slate-600">${r[4]}</td>
+                    <td class="py-2.5 px-3 text-slate-600">${r[5]}</td>
+                    <td class="py-2.5 px-3 text-slate-600">${r[6]}</td>
+                    <td class="py-2.5 px-3 text-slate-500">${r[7]}</td>
+                    <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">${r[8]}</td>
+                </tr>
+            `).join('');
+        }
+        renderQuotes();
+
+        // 7. 116學年度預算編製手冊－會計科目速查資料
+        // 欄位: { cat, code, name, def, example, basis, unit, highlight }
+        const subjectsData = [
+            // 一、資本支出
+            { cat: "資本支出", code: "1301", name: "房屋建物", def: "凡所有房屋建物及其附屬設備皆屬之。", example: "財產編碼 2 類，參考房屋建物之財產清冊。", basis: "配合院方政策編列。", unit: "工務組", highlight: "" },
+            { cat: "資本支出", code: "1303", name: "建物改良", def: "凡所有房屋結構之改良、大修皆屬之。", example: "財產編碼 8 類，參考房屋建物之財產清冊。", basis: "配合院方政策編列及各預算單位實際需要編列。", unit: "各單位提出由工務組統合", highlight: "統編整合：各單位提出由工務組統合" },
+            { cat: "資本支出", code: "1305", name: "醫療設備", def: "凡提供醫院直接或間接作為醫療工作使用之設備及設備之改良（八萬元以上或使用年限二年以上）。", example: "財產編碼 3 類，病床、心電圖、呼吸器、洗牙機、超音波掃瞄儀、X光機、內視鏡、保溫燈、輸血加溫器、急救車、多功能推床、輸液幫浦、脂肪墊、藥車、生理量測器、鉛衣、氣墊床等。", basis: "依各預算單位實際需要編列。", unit: "各醫療單位及護理單位", highlight: "116重點：藥車、生理量測器、鉛衣、氣墊床" },
+            { cat: "資本支出", code: "1307", name: "電腦設備", def: "凡所有供全院電腦運轉及週邊設備，以及開發電腦系統之工程、大電腦之改良皆屬之。", example: "財產編碼 7 類，新購特殊規格印表機、工作站、個人電腦、掃描器、數據機、條碼讀取機、診間報到機等（八萬元以上或使用年限二年以上）。", basis: "依各預算單位實際需要編列。", unit: "各單位提出由資訊室統合", highlight: "116重點：診間報到機（各單位提出由資訊室統合）" },
+            { cat: "資本支出", code: "1309", name: "運輸設備", def: "凡提供醫院運輸使用之交通設備皆屬之。", example: "財產編碼 401 類，公務車、救護車、院長座車等。", basis: "依各預算單位實際需要編列。", unit: "事務組", highlight: "" },
+            { cat: "資本支出", code: "1311", name: "什項設備", def: "凡所有辦公設備、傢俱以及不屬於醫療、電腦、運輸之各項設備金額八萬元以上或使用年限二年以上者。", example: "財產編碼 5 類，職員桌椅、書櫃、除濕機、自動裝訂機、候診椅、微波爐、烤箱、電腦桌、投影機、床頭櫃、工作車、三層推車、陪病椅、保溫餐車、電視機等。", basis: "依各預算單位實際需要編列。", unit: "1.公共區域由事務組；2.電視機由工務組統合；3.其他由各單位編列", highlight: "116重點：電視機各單位提出由工務組統合" },
+            { cat: "資本支出", code: "1313", name: "租賃資產", def: "凡所有以租賃資產契約方式取得之儀器設備皆屬之。", example: "—", basis: "依本院簽訂合約編列。", unit: "企劃組及會計室", highlight: "" },
+            { cat: "資本支出", code: "1321", name: "電儀設備", def: "凡提供醫院通訊設備皆屬之。", example: "財產編碼 405 類，電話小總機、電話專線等。", basis: "依各預算單位實際需要編列。", unit: "各單位", highlight: "" },
+
+            // 二、費用支出（主要科目）
+            { cat: "費用支出", code: "610101~199", name: "人事成本（薪資、獎金、加班、勞健保等）", def: "行政/醫護/實習及見習醫師薪資、年終、獎勵金、加班費、伙食費、勞健保、團保、互助金、退撫金、外包工資、醫師費、福利費等。", example: "伙食費每人每月 3,000 元；互助金按月支本俸 1.5%；福利費含每月員工餐廳補助款。", basis: "按現有人數、預計招募人力及院方政策計算。", unit: "人力資源室為主（外包工資分屬工務/事務/營養；醫師費為會計室）", highlight: "116重點：實習/見習醫師薪資、伙食費3,000元、每月員工餐廳補助款" },
+            { cat: "費用支出", code: "610201", name: "藥品費", def: "凡因醫療所消耗之藥品成本皆屬之。", example: "內服、外用、針劑、麻藥、酒精、腹膜透析液、試劑及核子醫學檢查用藥等。", basis: "參考過去年度經驗值及編列年度預估醫務收入推算。", unit: "1.庫備品：藥劑部、傳統醫學科；2.非庫備品：各相關醫療科部", highlight: "" },
+            { cat: "費用支出", code: "610301", name: "衛材費", def: "凡因醫療所消耗之材料及特材皆屬之。", example: "氣圈、約束帶、護理包、紙手術衣帽、醫療儀器專用報告紙張、洗腎機濾心等。", basis: "參考過去年度經驗值及新年度預估醫務收入推算。", unit: "1.庫備品：資材組；2.非庫備品（自行請購部份）：各單位編列交資材組統合", highlight: "116重點：非庫備品由各單位編列交資材組統合" },
+            { cat: "費用支出", code: "610401", name: "血液材料費", def: "凡因醫務所消耗之血液皆屬之。", example: "全血、血漿、血小板等。", basis: "參考過去年度經驗值及新年度預估醫務收入推算。", unit: "醫學檢驗科-血庫組", highlight: "" },
+            { cat: "費用支出", code: "610402", name: "食品費用", def: "病患食用物品、營養室製餐材料及販售營養品皆屬之。", example: "1.病患三餐及點心；2.營養室販賣餐點；3.健康檢查之餐點。", basis: "參考過去年度經驗值預估。", unit: "第1、2項營養室；第3項預防保健中心及健康管理中心", highlight: "116重點：健檢餐點由預防保健中心及健管中心編列" },
+            { cat: "費用支出", code: "610403", name: "氣體費", def: "因醫療所耗用之氧氣、液氧、氮氣、液氮、笑氣等。", example: "—", basis: "參考過去年度經驗值及新年度預估業務量推算。", unit: "工務組、新生兒加護病房", highlight: "" },
+            { cat: "費用支出", code: "610404", name: "託外代檢費", def: "凡因醫務需要委託院外醫療機構或檢驗所檢驗之費用。", example: "新生兒篩檢、檢體外送檢查檢驗費用。", basis: "依實際發生數及過去經驗值預估。", unit: "醫學檢驗科、產/婦科、兒科加護、嬰兒室及其他各科", highlight: "" },
+            { cat: "費用支出", code: "610405", name: "洗滌費", def: "凡人員制服及布類品之洗滌費用。", example: "制服、病患布品、值班床褥、隔簾及沙發椅套洗滌。", basis: "依合約及實際發生數預估。", unit: "事務組、產房、外科、健康管理中心、影像醫學部", highlight: "" },
+            { cat: "費用支出", code: "610406", name: "消耗品費", def: "凡屬需氣消之器械及包布被服類等均屬之。", example: "1.器械包內器械、剪刀、持針器等；2.太空絲被、棉被、健檢背心等。", basis: "依過去經驗值編列。", unit: "1.手術室使用：外科系編列交手術室統合；2.非手術室：各單位編列", highlight: "116重點：健檢背心；手術室/非手術室分工" },
+            { cat: "費用支出", code: "610501", name: "租金支出", def: "凡租用設備及場所之租金皆屬之。", example: "第四台、房屋/貨櫃/床墊/洗烘衣機租金、額溫槍租金、自動繳費機、磁波治療卡等。", basis: "依合約及實際發生數編列。", unit: "事務組/工務組/醫工組/醫事室門診組/泌尿科/各單位", highlight: "116重點：請依細項對應正確編製單位" },
+            { cat: "費用支出", code: "610502", name: "文具印刷", def: "因公務所需文具用品、外送印刷表單、公務文件、影印費用等。", example: "影印紙、傳真紙、護貝膠膜、碳粉匣、印章、名片、電子發票紙捲等。", basis: "依照實際需要編列。", unit: "1.備庫品：資材組；2.影印/印章名片：交事務組統合；3.非備庫/外送影印：交資材組統合", highlight: "116重點：電子發票紙捲、印章及名片" },
+            { cat: "費用支出", code: "610503", name: "書報雜誌", def: "各單位所訂購非專業之書籍、報紙、刊物等（專業性質轉列研究訓練費）。", example: "報紙、雜誌、書籍等。", basis: "配合院方政策編列。", unit: "公共事務組、健管、預防保健、秘書組、醫務部、影像醫學部、君蔚門診", highlight: "116重點：專業性質須轉列研究訓練費" },
+            { cat: "費用支出", code: "610504", name: "資訊用品", def: "電腦週邊設備中相關之費用支出。", example: "滑鼠、鍵盤、介面卡、硬碟、印表機連接線、架設網點等。", basis: "依照實際需要編列。", unit: "各單位編列，交由資訊室統合", highlight: "" },
+            { cat: "費用支出", code: "610505", name: "清潔費", def: "凡清潔、消毒本院院區及衛材之清潔材料費。", example: "清潔液、洗手液、塑膠袋、消毒水、漂白水、全院消毒費等。", basis: "依實際需要之費用編列。", unit: "事務組、資材組及各相關使用單位", highlight: "" },
+            { cat: "費用支出", code: "610506", name: "旅費", def: "凡院內員工因公務需要赴國內（限新北市以外）外出差所報支之旅費。", example: "出差期間交通費、膳宿雜費等。", basis: "依人資室出差旅費辦法支付標準及行事計劃編列。", unit: "各單位編列，交由人力資源室統合", highlight: "116重點：國內出差限新北市以外" },
+            { cat: "費用支出", code: "610507", name: "運費", def: "公務搬運垃圾、各類物品及公務車油資、計程車資、物流配送費等。", example: "高速公路過路費、停車費、取血車資、物流配送費等。", basis: "依合約及實際需要編列。", unit: "1.公務車資交總務室統合；2.物流配送費由資材組編列；3.其餘各單位", highlight: "116重點：物流配送費由資材組編列" },
+            { cat: "費用支出", code: "610508", name: "郵電費", def: "郵票、郵寄、電話、網路、快遞費等。", example: "總機專線、公務郵資、快遞費等。", basis: "依實際需要編列。", unit: "1.電信網路：資訊室；2.郵資：各單位；3.快遞：秘書/檢驗/保險/事發/新生兒", highlight: "" },
+            { cat: "費用支出", code: "610509", name: "修繕費", def: "零星維護修理所支付之費用。", example: "地坪滲水、空調電梯、電腦/醫療儀器零星維修、景觀、燈管、濾網濾心等。", basis: "依實際需要編列。", unit: "1.電腦：資訊室統合；2.景觀/飲水機/公務車：事務組統合；3.醫療儀器：醫工組；4.其他：工務組統合", highlight: "" },
+            { cat: "費用支出", code: "610524", name: "修繕費-合約", def: "凡簽訂年度保養維護合約所支付之費用。", example: "儀器設備、機電空調電梯、電腦軟硬體維護合約、警民連線保養費等。", basis: "依合約編列。", unit: "資訊室/醫工組/工務組統合；警民連線為事務組", highlight: "" },
+            { cat: "費用支出", code: "610510", name: "廣告費", def: "刊登報紙雜誌、電視廣告、節目錄製、招牌、LINE推播等。", example: "員工招募廣告、廣告看板、形象廣告等。", basis: "參考本年度之計劃編列。", unit: "1.招募：人資室；2.看板：事務組；3.形象廣告/節目錄製：公共事務組", highlight: "" },
+            { cat: "費用支出", code: "610511", name: "水電燃料費", def: "因公務需要所支付之水電費、鍋爐燃油及瓦斯費用。", example: "—", basis: "依實際需要及考量季節性變化編列。", unit: "工務組、事務組、營養室", highlight: "" },
+            { cat: "費用支出", code: "610512", name: "保險費", def: "以固定資產及醫師業務責任等為標的之投保費用。", example: "火險、公共意外責任險、公務車、醫療機構責任險、志工團險等。", basis: "依實際需要編列。", unit: "事務組、危機管理委員會及社工室", highlight: "116重點：醫療機構責任險、危機管理委員會" },
+            { cat: "費用支出", code: "610513", name: "交際費", def: "對院外團體或個人招待、饋贈等交際費用。", example: "禮券、花籃花束、宴客、禮品等。", basis: "依實際需要編列。", unit: "公共事務組、社區行政組、秘書室/組、社工室、事發部、君蔚、遠距、院長室", highlight: "116重點：留意增列之編製單位" },
+            { cat: "費用支出", code: "610514", name: "稅捐", def: "印花稅、銷售營養品/醫美產品/售電/開班授課之營業稅、地價/房屋/牌照燃料稅。", example: "營業稅請參照當年度預估收入 5% 編列。", basis: "印花稅依收入預算；營業稅按預估收入5%編列。", unit: "1.印花稅：會計室；2.營業稅：事務/醫美/營養/睡眠/護理/社區/工務；3.地價房屋稅：事務組", highlight: "116重點：銷售非醫療勞務營業稅按 5% 編列" },
+            { cat: "費用支出", code: "610518", name: "研究訓練費", def: "分為〔教學經費〕、〔研究經費〕、〔進修經費〕三大類。", example: "講師鐘點費、書籍、研討會註冊費、IRB審查費、論文編修費、留職留薪補助等（臨床醫療用途不得列入）。", basis: "參照釋例及本年度行事計劃編列。", unit: "1.各單位提出交教學部、研究部統合；2.產學合作計畫由事業發展部編列", highlight: "116重點：院外補助免編；產學合作由事業發展部編列" },
+            { cat: "費用支出", code: "610519", name: "雜項購置", def: "耐用年限在二年以內，或二年以上但價值不及八萬元者。", example: "磅秤、窗簾、滅火器、垃圾桶、公佈欄、海報架、洗手架、時鐘、白板、抽吸瓶、不鏽鋼器械瓶盒、砂袋等。", basis: "依照實際需要編列。", unit: "1.垃圾桶/公佈欄/海報架/時鐘/門禁監視器等交事務組統合；2.其他各單位編列", highlight: "116重點：資產認定門檻（二年內或未滿8萬元）" },
+            { cat: "費用支出", code: "610521", name: "委外管理費", def: "支付合作經營廠商之租賃管理服務費及院外支援單位之復健治療費。", example: "震波碎石、TOMO、IMRT、居家心電圖、預防保健健檢、細胞治療、多模式質子合作等。", basis: "依預計收入及合約條件編列。", unit: "會計室、復健、泌尿、放腫、血腫、核醫、醫美、體重、骨科、耳鼻喉、遠距、質子、預防保健", highlight: "116重點：預防保健健檢、細胞治療、多模式質子合作" },
+            { cat: "費用支出", code: "610525", name: "服裝費", def: "由院方統一製發給員工之制服（院方補助部份）。", example: "廚工/志工/行政制服、護士服、鞋、護士毛衣外套等。", basis: "依現有及預算年度內將增加之員工數編列。", unit: "1.護理部管轄單位：護理部交人資統合；2.非護理部管轄：各單位交人資統合", highlight: "116重點：區分護理部管轄與否，均交人資統合" },
+            { cat: "費用支出", code: "610599", name: "其他費用", def: "凡支出不屬於上列各項費用皆屬之。", example: "院慶、便當、會費、員工健檢、業代轉介費、匯費、刷卡手續費等。", basis: "依照實際需要編列。", unit: "值班便當：人資；配鎖開會便當：事務統合；志工：社工；會費：人資統合；員工健檢：勞安；刷卡手續費：出納組", highlight: "116重點：刷卡手續費由出納組編列" },
+            { cat: "費用支出", code: "6201~629999", name: "非醫務活動支出", def: "含 6201 利息支出、6202 處分資產損失、6212 教研支出、629901 社會服務補助、629903 醫療事務處理費、629999 其他支出。", example: "固定資產報廢、補助計畫支出、病患救濟、過期藥品報廢損失等。", basis: "依合約利率、過去經驗值或年度計劃編列。", unit: "出納組、會計室、資材組、教學部、研究部、社工室、危機管理委員會", highlight: "" },
+
+            // 三、收入
+            { cat: "收入", code: "5101", name: "醫務收入-門診", def: "凡為病患提供醫療服務所產生之門診收入。", example: "—", basis: "依過去營運量、醫務收入經驗值及預計成長率與營運計劃編列。", unit: "各醫療單位", highlight: "" },
+            { cat: "收入", code: "5103", name: "醫務收入-住院", def: "凡為病患提供醫療服務所產生之住院收入。", example: "—", basis: "依過去營運量、醫務收入經驗值及預計成長率與營運計劃編列。", unit: "各醫療單位", highlight: "" },
+            { cat: "收入", code: "519902~99", name: "醫務收入-其他（行政/代檢/健檢）", def: "含 519902 行政補助、519903 代檢收入、519904 健檢收入、519999 其他醫療作業收入。", example: "兒童醫療補助行政費、外界委託檢驗、健康檢查收入等。", basis: "依年度計劃或過去經驗值編列。", unit: "會計室、醫學檢驗科、健管中心、預防保健中心", highlight: "" },
+            { cat: "收入", code: "5301~5402", name: "醫務收入折讓與健保核減調整", def: "含門診/住院折讓（員工/員眷減免）、5401 健保核減數、5402 健保支付點值調整數。", example: "—", basis: "依歷史經驗值、淨核減率提列。", unit: "會計室", highlight: "" },
+            { cat: "收入", code: "5501~5507", name: "非醫務活動收入（利息/捐贈/教研）", def: "含定存活儲利息、社工/秘書室捐贈收入、政府及機關團體教研補助計畫收入。", example: "—", basis: "依資金規劃、募款及年度計劃編列。", unit: "出納組、社會工作室、秘書室、教學部、研究部、臨床研究中心、事發部", highlight: "" },
+            { cat: "收入", code: "559901", name: "其他收入-實習收入", def: "凡因實習醫師、見習醫師、實習生所產生之實習費收入。", example: "—", basis: "依未來學年度實習/見習生人數編列。", unit: "教學部、護理部、醫學檢驗科及藥劑部等相關單位", highlight: "" },
+            { cat: "收入", code: "559905", name: "其他收入-清潔管理費", def: "凡因借用場地而產生之收入屬之。", example: "美德耐、仁本、上洋、岳洋、銀行提款機等之場地維護費。", basis: "依合約及過去經驗值編列。", unit: "事務組", highlight: "116重點：含上洋等場地維護費" },
+            { cat: "收入", code: "559906", name: "其他收入-餐費", def: "凡營養室製餐（不含病房伙食）所產生之收入。", example: "—", basis: "依過去經驗值及未來成長率編列。", unit: "營養室", highlight: "" },
+            { cat: "收入", code: "559907", name: "其他收入-新藥審查費", def: "凡申請新藥審查費用屬之。", example: "—", basis: "依過去經驗值編列。", unit: "藥劑部", highlight: "" },
+            { cat: "收入", code: "559999", name: "其他收入-其他", def: "凡不屬於上列各項其他收入皆屬之。", example: "藥品賠償費、照服費、病歷罰款、違約金、宿舍費收入、售電收入等。", basis: "依過去經驗值編列。", unit: "1.照服費：護理部；2.宿舍費：事務組；3.售電收入：工務組；4.其餘：會計室", highlight: "116重點：照服費（護理部）、售電收入（工務組）" }
+        ];
+
+        let currentSubjectCat = 'ALL';
+
+        function setSubjectCat(cat, btn) {
+            currentSubjectCat = cat;
+            document.querySelectorAll('.subj-cat-btn').forEach(b => {
+                b.className = 'subj-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+            });
+            if (btn) {
+                btn.className = 'subj-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-800 text-white shadow-sm transition';
+            }
+            renderSubjects();
+        }
+
+        function renderSubjects() {
+            const q = (document.getElementById('subject-search')?.value || '').trim().toLowerCase();
+            const listEl = document.getElementById('subject-list');
+            const countEl = document.getElementById('subject-count');
+            if (!listEl) return;
+
+            const filtered = subjectsData.filter(s => {
+                const matchCat = currentSubjectCat === 'ALL' || s.cat === currentSubjectCat;
+                const haystack = `${s.cat} ${s.code} ${s.name} ${s.def} ${s.example} ${s.basis} ${s.unit} ${s.highlight}`.toLowerCase();
+                return matchCat && (!q || haystack.includes(q));
+            });
+
+            if (countEl) countEl.textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-300">找不到符合「${q}」的會計科目，請嘗試其他關鍵字。</div>`;
+                return;
+            }
+
+            const catBadgeClass = {
+                '資本支出': 'bg-indigo-100 text-indigo-800',
+                '費用支出': 'bg-blue-100 text-blue-800',
+                '收入': 'bg-emerald-100 text-emerald-800'
+            };
+
+            listEl.innerHTML = filtered.map(s => `
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:shadow-md transition flex flex-col gap-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="font-mono text-xs font-black bg-slate-800 text-white px-2 py-0.5 rounded">${s.code}</span>
+                            <h3 class="font-bold text-slate-900 text-sm">${s.name}</h3>
+                        </div>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${catBadgeClass[s.cat] || 'bg-slate-200 text-slate-700'}">${s.cat}</span>
+                    </div>
+                    ${s.highlight ? `<div class="text-[11px] font-bold text-amber-900 bg-amber-100 border border-amber-200 px-2.5 py-1 rounded-lg">⭐ ${s.highlight}</div>` : ''}
+                    <div class="text-xs text-slate-700 space-y-1 leading-relaxed">
+                        <div><span class="font-bold text-slate-500">【定義】</span>${s.def}</div>
+                        ${s.example && s.example !== '—' ? `<div><span class="font-bold text-slate-500">【釋例】</span>${s.example}</div>` : ''}
+                        <div><span class="font-bold text-slate-500">【編製基準】</span>${s.basis}</div>
+                        <div><span class="font-bold text-slate-500">【編製單位】</span><span class="text-blue-800 font-medium">${s.unit}</span></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        renderSubjects();
+    </script>
+</body>
+</html>
